@@ -52,7 +52,7 @@ public class DI
 
         var serviceProvider = services.BuildServiceProvider();
         var dbImporter = serviceProvider.GetRequiredService<DatabaseImporter>();
-        var tables = dbImporter.LoadDatabaseAsync(false).GetAwaiter().GetResult();
+        var tables = dbImporter.LoadDatabaseAsync().GetAwaiter().GetResult();
 
         return tables is null ? throw new InvalidOperationException("Tables aren't loaded lol") : tables;
     }
@@ -65,7 +65,7 @@ public class DI
         }
 
         var mockLogger = new MockLogger<DI>();
-        var configuration = ConfigLoader.Initialize(mockLogger).GetAwaiter().GetResult();
+        var configuration = ConfigLoader.Initialize(true, mockLogger).GetAwaiter().GetResult();
 
         var services = new ServiceCollection();
         services.AddSingleton(mockLogger);

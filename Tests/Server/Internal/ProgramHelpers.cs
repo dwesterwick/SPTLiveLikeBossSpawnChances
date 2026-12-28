@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 
 namespace LiveLikeBossSpawnChances.Server.Internal;
 
-// Copied from https://github.com/sp-tarkov/server-csharp/blob/main/SPTarkov.Server/Helpers/ProgramHelpers.cs
+// Copied from https://github.com/SP-Tushonka/server-csharp/blob/4.1x-dev/SPTushonka.Server/Helpers/ProgramHelpers.cs
 
 public static class ProgramHelpers
 {
@@ -38,7 +38,7 @@ public static class ProgramHelpers
                 .EnumerateFiles(globalPath, "*.json")
                 .ToDictionary(
                     GetLocaleKey,
-                    file => new LazyLoad<GlobalLocaleDictionary>(() => DeserializeFromFile<GlobalLocaleDictionary>(file) ?? []),
+                    file => new LazyLoad<GlobalLocaleDictionary>(() => DeserializeFromFile<GlobalLocaleDictionary>(file) ?? [], cacheValue: true),
                     StringComparer.OrdinalIgnoreCase
                 ),
             Menu = Directory

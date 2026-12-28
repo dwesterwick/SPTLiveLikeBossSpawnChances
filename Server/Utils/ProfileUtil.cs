@@ -2,6 +2,7 @@
 using SPTarkov.Server.Core.Helpers.Profile;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
+using SPTarkov.Server.Core.Models.Eft.Profile;
 
 namespace LiveLikeBossSpawnChances.Utils
 {
@@ -15,6 +16,7 @@ namespace LiveLikeBossSpawnChances.Utils
             _profileHelper = profileHelper;
         }
 
+        public SptProfile? GetFullProfile(MongoId sessionId) => _profileHelper?.GetFullProfile(sessionId);
         public PmcData? GetPmcProfile(MongoId sessionId) => _profileHelper.GetPmcProfile(sessionId);
         public PmcData? GetScavProfile(MongoId sessionId) => _profileHelper.GetScavProfile(sessionId);
 
@@ -33,6 +35,7 @@ namespace LiveLikeBossSpawnChances.Utils
             }
 
             PmcData? scavData = GetScavProfile(sessionId);
+            SptProfile? fullData = GetFullProfile(sessionId);
 
             // SPT 3.11 tracking method
             long pmcTotalInGameTime = pmcData?.Stats?.Eft?.TotalInGameTime ?? 0;
@@ -44,8 +47,13 @@ namespace LiveLikeBossSpawnChances.Utils
             long scavLifeTime = scavData?.Stats?.Eft?.OverallCounters?.Items?.FirstOrDefault(counter => counter.Key?.Contains("LifeTime") == true)?.Value ?? 0;
             double totalLifeTimeHours = (pmcLifeTime + scavLifeTime) / 3600.0;
 
-            double highestInGameTime = Math.Max(totalTotalInGameTimeHours, totalLifeTimeHours);
-            return Math.Round(highestInGameTime, 2);
+            // SPT 4.1.7 tracking method
+            long inGameTime = fullData?.ProfileInfo?.TotalInGame ?? 0;
+
+            double highestCharacterInGameTime = Math.Max(totalTotalInGameTimeHours, totalLifeTimeHours);
+            double highestOverallInGameTime = Math.Max(highestCharacterInGameTime, inGameTime);
+
+            return Math.Round(highestOverallInGameTime, 2);
         }
     }
 }
